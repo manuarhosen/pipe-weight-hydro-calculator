@@ -1,5 +1,7 @@
 # Pipe Weight & Hydro Test Calculator
 
+[![tests](https://github.com/manuarhosen/pipe-weight-hydro-calculator/actions/workflows/tests.yml/badge.svg)](https://github.com/manuarhosen/pipe-weight-hydro-calculator/actions/workflows/tests.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
+
 A small, free tool for everyday pipe and tube documentation work:
 
 - **Weight per metre** and **total weight** for any OD × wall, length and quantity
