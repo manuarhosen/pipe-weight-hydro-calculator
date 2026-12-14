@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pipe Weight &amp; Hydro Test Calculator</title>
+<meta name="description" content="Free pipe weight (kg/m, total kg) and hydrostatic test pressure (Barlow's formula) calculator. Works offline in the browser.">
+<style>
+:root{--navy:#0b2d5b;--ink:#13213b;--mut:#5b6678;--gold:#c9a43a;--bg:#f4f6fa;--card:#fff;--line:#dfe4ee}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 "Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:22px 16px}
+header h1{margin:0 0 4px;font-size:clamp(22px,4vw,32px)}
+header p{margin:0;color:#c9d3ea}
+main{max-width:980px;margin:0 auto;padding:18px 16px 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+h2{margin:0 0 12px;font-size:19px;color:var(--navy)}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+input,select{width:100%;font:16px inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;min-height:44px}
+input:focus,select:focus{outline:3px solid #9cc0ff;border-color:var(--navy)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.out{margin-top:16px;padding:14px;border-radius:10px;background:#eef3fb;border-left:5px solid var(--gold)}
+.out b{font-size:22px;color:var(--navy)}
+.out div{margin:3px 0}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+footer{grid-column:1/-1;text-align:center;font-size:13px;color:var(--mut)}
+footer a{color:var(--navy)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Pipe Weight &amp; Hydro Test Calculator</h1>
+  <p>Weight per metre, total weight and Barlow test pressure - runs in your browser, nothing is sent anywhere.</p>
+</header>
+<main>
+  <section>
+    <h2>Pipe weight</h2>
+    <div class="row">
+      <div><label for="od">Outside diameter (mm)</label><input id="od" type="number" step="0.01" value="60.3"></div>
+      <div><label for="wt">Wall thickness (mm)</label><input id="wt" type="number" step="0.01" value="3.91"></div>
+    </div>
+    <div class="row">
+      <div><label for="len">Length per piece (m)</label><input id="len" type="number" step="0.01" value="6"></div>
+      <div><label for="qty">Quantity (pieces)</label><input id="qty" type="number" step="1" value="50"></div>
+    </div>
+    <label for="mat">Material (density)</label>
+    <select id="mat">
+      <option value="7.93">Austenitic stainless steel - 7.93 g/cm³</option>
+      <option value="7.80">Duplex stainless steel - 7.80 g/cm³</option>
+      <option value="7.85">Carbon steel - 7.85 g/cm³</option>
+    </select>
+    <div class="out" id="wout"></div>
+    <p class="note">Formula: kg/m = π × (OD − t) × t × density ÷ 1000. Typical densities; use your mill's value if it differs.</p>
+  </section>
+
+  <section>
+    <h2>Hydrostatic test pressure</h2>
+    <div class="row">
+      <div><label for="hod">Outside diameter (mm)</label><input id="hod" type="number" step="0.01" value="60.3"></div>
+      <div><label for="hwt">Wall thickness (mm)</label><input id="hwt" type="number" step="0.01" value="3.91"></div>
+    </div>
+    <label for="s">Allowed stress S (MPa) - from your product standard / specification</label>
+    <input id="s" type="number" step="0.1" value="100">
+    <div class="out" id="hout"></div>
+    <p class="note">Barlow's formula: P = 2 × S × t ÷ D. Always apply the test pressure, rounding rules and maximum stated in your product standard - this tool does not replace it.</p>
+  </section>
+
+  <footer>Made by <a href="https://manuarhosen.com">Manuar Hosen Khan</a> · QA/QC &amp; QHSE Documentation · MIT licence</footer>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(n,d)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+function weight(){
+  const od=+$('od').value, t=+$('wt').value, L=+$('len').value, q=+$('qty').value, rho=+$('mat').value;
+  if(!(od>0&&t>0&&2*t<od&&L>0&&q>0)){$('wout').textContent='Enter a valid OD, wall (less than half the OD), length and quantity.';return;}
+  const kgm=Math.PI*(od-t)*t*rho/1000, tot=kgm*L*q;
+  $('wout').innerHTML='<div>Weight per metre: <b>'+fmt(kgm,3)+'</b> kg/m</div><div>'+q+' × '+L+' m = <b>'+fmt(tot,2)+'</b> kg</div>';
+}
+function hydro(){
+  const od=+$('hod').value, t=+$('hwt').value, s=+$('s').value;
+  if(!(od>0&&t>0&&s>0)){$('hout').textContent='Enter a valid OD, wall and stress.';return;}
+  const mpa=2*s*t/od;
+  $('hout').innerHTML='<div><b>'+fmt(mpa,2)+'</b> MPa</div><div>'+fmt(mpa*10,1)+' bar · '+fmt(mpa*145.0377,0)+' psi</div>';
+}
+['od','wt','len','qty','mat'].forEach(id=>$(id).addEventListener('input',weight));
+['hod','hwt','s'].forEach(id=>$(id).addEventListener('input',hydro));
+weight(); hydro();
+}
+</script>
+</body>
+</html>
