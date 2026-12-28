@@ -44,3 +44,12 @@ if __name__ == "__main__":
         if name.startswith("test_"):
             fn()
             print("PASS", name)
+
+
+def test_invalid_quantity():
+    for value in (0,-1,1.5,True,float("nan")):
+        try:
+            pc.total_weight(60.3,3.91,6,value)
+        except ValueError:
+            continue
+        raise AssertionError(value)

@@ -18,6 +18,7 @@ DENSITY = {
     "stainless": 7.93,   # austenitic stainless steel (e.g. 304/316 family)
     "duplex": 7.80,      # duplex stainless steel
     "carbon": 7.85,      # carbon steel
+    "316": 8.0, "aluminium": 2.70, "copper": 8.96, "titanium": 4.51,
 }
 
 PSI_PER_MPA = 145.0377
@@ -30,7 +31,7 @@ def weight_per_metre(od_mm, wall_mm, density=DENSITY["stainless"]):
     Cross-section area of a tube = pi * (OD - t) * t   (mm2)
     kg/m = area (mm2) * density (g/cm3) / 1000
     """
-    if od_mm <= 0 or wall_mm <= 0:
+    if not all(math.isfinite(v) and v > 0 for v in (od_mm, wall_mm, density)):
         raise ValueError("OD and wall must be positive")
     if wall_mm * 2 >= od_mm:
         raise ValueError("wall is too thick for this OD")
@@ -40,7 +41,7 @@ def weight_per_metre(od_mm, wall_mm, density=DENSITY["stainless"]):
 
 def total_weight(od_mm, wall_mm, length_m, qty=1, density=DENSITY["stainless"]):
     """Total mass in kg for qty pieces of length_m metres."""
-    if length_m <= 0 or qty <= 0:
+    if not math.isfinite(length_m) or length_m <= 0 or type(qty) is not int or qty <= 0:
         raise ValueError("length and quantity must be positive")
     return weight_per_metre(od_mm, wall_mm, density) * length_m * qty
 
@@ -52,7 +53,7 @@ def barlow_pressure(od_mm, wall_mm, stress_mpa):
     standard or specification (often a % of the specified minimum yield).
     Returns a dict with MPa, bar and psi.
     """
-    if od_mm <= 0 or wall_mm <= 0 or stress_mpa <= 0:
+    if wall_mm*2 >= od_mm or not all(math.isfinite(v) and v > 0 for v in (od_mm,wall_mm,stress_mpa)):
         raise ValueError("OD, wall and stress must be positive")
     p_mpa = 2.0 * stress_mpa * wall_mm / od_mm
     return {"MPa": p_mpa, "bar": p_mpa * BAR_PER_MPA, "psi": p_mpa * PSI_PER_MPA}
