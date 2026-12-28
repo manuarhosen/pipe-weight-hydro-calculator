@@ -1,92 +1,61 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pipe Weight &amp; Hydro Test Calculator</title>
-<meta name="description" content="Free pipe weight (kg/m, total kg) and hydrostatic test pressure (Barlow's formula) calculator. Works offline in the browser.">
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
 <style>
-:root{--navy:#0b2d5b;--ink:#13213b;--mut:#5b6678;--gold:#c9a43a;--bg:#f4f6fa;--card:#fff;--line:#dfe4ee}
-*{box-sizing:border-box}
-body{margin:0;font:16px/1.5 "Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:var(--navy);color:#fff;padding:22px 16px}
-header h1{margin:0 0 4px;font-size:clamp(22px,4vw,32px)}
-header p{margin:0;color:#c9d3ea}
-main{max-width:980px;margin:0 auto;padding:18px 16px 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
-section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
-h2{margin:0 0 12px;font-size:19px;color:var(--navy)}
-label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
-input,select{width:100%;font:16px inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;min-height:44px}
-input:focus,select:focus{outline:3px solid #9cc0ff;border-color:var(--navy)}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.out{margin-top:16px;padding:14px;border-radius:10px;background:#eef3fb;border-left:5px solid var(--gold)}
-.out b{font-size:22px;color:var(--navy)}
-.out div{margin:3px 0}
-.note{font-size:13px;color:var(--mut);margin-top:10px}
-footer{grid-column:1/-1;text-align:center;font-size:13px;color:var(--mut)}
-footer a{color:var(--navy)}
+*{box-sizing:border-box}body{margin:0;background:#f0f4f6;color:#112e42;font:15px/1.5 system-ui}main{width:min(100% - 32px,980px);margin:28px auto}header{background:#0b283d;color:white;padding:26px 30px;border-radius:16px;border-bottom:4px solid #d9af6b}b{letter-spacing:2px;font-size:12px;color:#efcc89}h1,h2,p{margin:6px 0}h1{font-size:clamp(23px,4vw,34px)}h2{font-size:19px}section,details{background:white;border:1px solid #d5e0e4;border-radius:14px;padding:20px;margin:14px 0;overflow:auto}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:14px}label,th,summary{font-weight:600;font-size:14px}input,select,button{font:inherit;border:1px solid #bdcfd6;padding:10px;border-radius:7px;background:white;color:inherit}input,select{display:block;margin-top:5px;width:100%}button,summary{cursor:pointer}button{margin:6px 3px 0 0;background:#08685e;color:white;border:none;font-weight:600}button:disabled{opacity:.45;cursor:default}button:hover{background:#15405a}table{border-collapse:collapse;width:100%;text-align:left}td,th{padding:9px;border-bottom:1px solid #dde6eb}th{background:#edf4f6}.stat{background:#e7f4f1;padding:14px;border-radius:10px;color:#075f5c;font-weight:600}.bad{color:#9c361c}strong{font-size:22px;display:block}small{color:#526577}a{color:#06625f}@media print{body{background:white}button,details,.noprint{display:none}section,header{break-inside:avoid;color:black;background:white}main{margin:0;width:100%}}
 </style>
-</head>
-<body>
-<header>
-  <h1>Pipe Weight &amp; Hydro Test Calculator</h1>
-  <p>Weight per metre, total weight and Barlow test pressure - runs in your browser, nothing is sent anywhere.</p>
-</header>
-<main>
-  <section>
-    <h2>Pipe weight</h2>
-    <div class="row">
-      <div><label for="od">Outside diameter (mm)</label><input id="od" type="number" step="0.01" value="60.3"></div>
-      <div><label for="wt">Wall thickness (mm)</label><input id="wt" type="number" step="0.01" value="3.91"></div>
-    </div>
-    <div class="row">
-      <div><label for="len">Length per piece (m)</label><input id="len" type="number" step="0.01" value="6"></div>
-      <div><label for="qty">Quantity (pieces)</label><input id="qty" type="number" step="1" value="50"></div>
-    </div>
-    <label for="mat">Material (density)</label>
-    <select id="mat">
-      <option value="7.93">Austenitic stainless steel - 7.93 g/cm³</option>
-      <option value="7.80">Duplex stainless steel - 7.80 g/cm³</option>
-      <option value="7.85">Carbon steel - 7.85 g/cm³</option>
-    </select>
-    <div class="out" id="wout"></div>
-    <p class="note">Formula: kg/m = π × (OD − t) × t × density ÷ 1000. Typical densities; use your mill's value if it differs.</p>
-  </section>
-
-  <section>
-    <h2>Hydrostatic test pressure</h2>
-    <div class="row">
-      <div><label for="hod">Outside diameter (mm)</label><input id="hod" type="number" step="0.01" value="60.3"></div>
-      <div><label for="hwt">Wall thickness (mm)</label><input id="hwt" type="number" step="0.01" value="3.91"></div>
-    </div>
-    <label for="s">Allowed stress S (MPa) - from your product standard / specification</label>
-    <input id="s" type="number" step="0.1" value="100">
-    <div class="out" id="hout"></div>
-    <p class="note">Barlow's formula: P = 2 × S × t ÷ D. Always apply the test pressure, rounding rules and maximum stated in your product standard - this tool does not replace it.</p>
-  </section>
-
-  <footer>Made by <a href="https://manuarhosen.com">Manuar Hosen Khan</a> · QA/QC &amp; QHSE Documentation · MIT licence</footer>
-</main>
+<title>Pipe calculations | Manuar Hosen Khan</title>
+<main><header><b>M H KHAN　 /　 ENGINEERING TOOLS　 01</b><h1>Pipe weight & hydro pressure</h1>Manuar Hosen Khan · QA/QC documentation</header>
+<section><div class=grid>
+<label>Units<select id=units><option>Metric</option><option>Imperial</option></select></label>
+<label>Material<select id=mat></select></label>
+<label>Density (g/cm³)<input id=rho type=number value=7.93 step=any></label>
+<label>Pieces<input id=qty type=number min=1 step=1 value=50></label>
+<label>Outside diameter <span class=u>mm</span><input id=od type=number step=any value=60.3></label>
+<label>Wall <span class=u>mm</span><input id=wt type=number step=any value=3.91></label>
+<label>Length each <span class=u>m</span><input id=len type=number step=any value=6></label>
+<label>Allowed stress <span class=u>MPa</span><input id=stress type=number step=any placeholder="From specification"></label>
+</div><p><small>Typical densities are editable. Enter the stress from your approved specification to include pressure.</small></p></section>
+<section><div id=out class=grid aria-live=polite></div>
+<p id=stamp></p><button id=save>Save revision</button> <button id=pdf>Print / Save PDF</button> <button id=excel>Excel export</button>
+<p><small>Mass per metre = π × (OD − wall) × wall × density / 1000 in metric units. Barlow pressure = 2 × stress × wall / OD. Verify tolerances, test limits and rounding against the governing specification before use. This estimate does not authorize a pressure test.</small></p></section>
+<details><summary>Stainless pipe schedules · select a wall to apply</summary><table><thead><tr><th>NPS</th><th>OD (mm)</th><th>10S</th><th>40S</th><th>80S</th></tr></thead><tbody id=sch></tbody></table><small>Selected nominal dimensions in mm. <a href="https://www.ssepipefittings.co.uk/images/SSE%20brochure.pdf#page=20">SSE reference</a>. Confirm the applicable edition and ordered dimensions.</small></details>
+<section class=noprint><h2>Saved revisions</h2><small>Latest 50 on this browser only. Restore a revision to inspect or export it.</small><div id=historyList></div></section></main>
 <script>
-{
-const $=id=>document.getElementById(id);
-const fmt=(n,d)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
-function weight(){
-  const od=+$('od').value, t=+$('wt').value, L=+$('len').value, q=+$('qty').value, rho=+$('mat').value;
-  if(!(od>0&&t>0&&2*t<od&&L>0&&q>0)){$('wout').textContent='Enter a valid OD, wall (less than half the OD), length and quantity.';return;}
-  const kgm=Math.PI*(od-t)*t*rho/1000, tot=kgm*L*q;
-  $('wout').innerHTML='<div>Weight per metre: <b>'+fmt(kgm,3)+'</b> kg/m</div><div>'+q+' × '+L+' m = <b>'+fmt(tot,2)+'</b> kg</div>';
+const $=id=>document.getElementById(id), fields=['od','wt','len','stress','rho','qty'],psi=145.03773773;
+const materials={'Stainless 304':7.93,'Stainless 316':8,'Duplex':7.8,'Carbon steel':7.85,'Aluminium':2.7,'Titanium':4.51,'Copper':8.96,'Custom':0};
+for(const m of Object.keys(materials)) $('mat').add(new Option(m,m));
+let imperial=false,rows=[],revs=[],key='mhk.pipe.2',rev='';
+try{revs=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
+const num=n=>Number(n.toPrecision(12)), fmt=n=>n.toFixed(3);
+function compute(){
+ let [d,t,l,s,r,q]=fields.map(k=>+$(k).value);
+ if(imperial){d*=25.4;t*=25.4;l*=.3048;s/=psi}
+ let w=Math.PI*(d-t)*t*r/1000,total=w*l*q,p=2*s*t/d;
+ const stress=$('stress'),has=stress.value!=='';
+ let ok=[w,total,d,t,l,r,q].every(x=>Number.isFinite(x)&&x>0)&&d>2*t&&Number.isSafeInteger(q)&&!stress.validity.badInput&&(!has||(s>0&&p>0&&Number.isFinite(p*psi)))&&Number.isFinite(total*2.205);
+ for(let k of ['save','pdf','excel'])$(k).disabled=!ok;
+ $('stamp').textContent=rev;
+ if(!ok){rows=[];$('out').innerHTML='<p class=bad>Check inputs. Pieces must be a positive whole number, wall below half the OD and all measurements positive.</p>';return}
+ rows=[['Material',$('mat').value],['OD mm',num(d)],['Wall mm',num(t)],['Length m',num(l)],['Density g/cm3',r],['Pieces',q],['Mass kg/m',w],['Mass lb/ft',w*.3048/.45359237],['Total kg',total],['Total lb',total/.45359237]];
+ if(has)rows.push(['Stress MPa',num(s)],['Pressure MPa',p],['Pressure bar',p*10],['Pressure psi',p*psi]);
+ $('out').innerHTML=[['Mass per length',fmt(w)+' kg/m',fmt(w*.3048/.45359237)+' lb/ft'],['Total mass',fmt(total)+' kg',fmt(total/.45359237)+' lb'],['Pressure',has?fmt(p)+' MPa':'—',has?fmt(p*10)+' bar · '+fmt(p*psi)+' psi':'Enter allowed stress']].map(([a,b,c])=>'<div class=stat>'+a+'<strong>'+b+'</strong>'+c+'</div>').join('');
 }
-function hydro(){
-  const od=+$('hod').value, t=+$('hwt').value, s=+$('s').value;
-  if(!(od>0&&t>0&&s>0)){$('hout').textContent='Enter a valid OD, wall and stress.';return;}
-  const mpa=2*s*t/od;
-  $('hout').innerHTML='<div><b>'+fmt(mpa,2)+'</b> MPa</div><div>'+fmt(mpa*10,1)+' bar · '+fmt(mpa*145.0377,0)+' psi</div>';
+function labels(){document.querySelectorAll('.u').forEach((el,i)=>el.textContent=(imperial?['in','in','ft','psi']:['mm','mm','m','MPa'])[i])}
+$('units').onchange=()=>{let to=$('units').selectedIndex===1;if(to!==imperial) [25.4,25.4,.3048,1/psi].forEach((factor,i)=>{let el=$(fields[i]);if(el.value)el.value=num(+el.value*(to?1/factor:factor))});imperial=to;labels();rev='';compute()};
+$('mat').onchange=()=>{if(materials[$('mat').value])$('rho').value=materials[$('mat').value];rev='';compute()};
+fields.forEach(k=>$(k).oninput=()=>{if(k==='rho')$('mat').value='Custom';rev='';compute()});
+for(let [n,d,...ts] of [[2,60.3,2.77,3.91,5.54],[3,88.9,3.05,5.49,7.62],[4,114.3,3.05,6.02,8.56],[8,219.1,3.76,8.18,12.7]]){
+ let tr=$('sch').insertRow();for(let v of [n,d])tr.insertCell().textContent=v;
+ for(let t of ts){let b=document.createElement('button');b.textContent=t;b.onclick=()=>{$('od').value=num(d/(imperial?25.4:1));$('wt').value=num(t/(imperial?25.4:1));rev='';compute()};tr.insertCell().append(b)}
 }
-['od','wt','len','qty','mat'].forEach(id=>$(id).addEventListener('input',weight));
-['hod','hwt','s'].forEach(id=>$(id).addEventListener('input',hydro));
-weight(); hydro();
+function historyView(){
+ $('historyList').replaceChildren();for(let rec of revs){let b=document.createElement('button');b.textContent=rec.id+' · '+rec.mat+' · '+rec.values[5]+' pcs';b.onclick=()=>{imperial=rec.imperial;$('units').selectedIndex=+imperial;$('mat').value=rec.mat;fields.forEach((k,i)=>$(k).value=rec.values[i]);rev=rec.id;labels();compute()};$('historyList').append(b)}
 }
-</script>
-</body>
-</html>
+$('save').onclick=()=>{rev='R'+((revs[0]?.no||0)+1)+' · '+new Date().toISOString();revs=[{id:rev,no:(revs[0]?.no||0)+1,mat:$('mat').value,imperial,values:fields.map(k=>$(k).value)},...revs].slice(0,50);try{localStorage.setItem(key,JSON.stringify(revs))}catch{rev+=' · session only'}historyView();compute()};
+$('pdf').onclick=()=>window.print();
+$('excel').onclick=()=>{
+ let xml='<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Calculation"><Table><Column ss:Width="145"/><Column ss:Width="240"/>';
+ for(let row of [['Manuar Hosen Khan','Pipe calculator'],['Revision',rev||'Draft'],['Export UTC',new Date().toISOString()],...rows])xml+='<Row>'+row.map(v=>'<Cell><Data ss:Type="'+(typeof v==='number'?'Number':'String')+'">'+String(v).replaceAll('&','&amp;').replaceAll('<','&lt;')+'</Data></Cell>').join('')+'</Row>';
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([xml+'</Table></Worksheet></Workbook>'],{type:'application/xml'}));a.download='Pipe-calculation.xml';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+};
+historyView();compute()
+</script></html>

@@ -10,3 +10,5 @@ jobs:
           python-version: "3.12"
       - run: pip install pytest
       - run: pytest -v
+      - run: pip install playwright
+      - run: python browser_checks.py

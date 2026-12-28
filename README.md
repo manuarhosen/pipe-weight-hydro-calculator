@@ -41,3 +41,8 @@ This is a helper, not a replacement for your standard: always apply the test pre
 
 ---
 Made by **Manuar Hosen Khan** - QA/QC & QHSE Documentation · [manuarhosen.com](https://manuarhosen.com) · [LinkedIn](https://www.linkedin.com/in/manuarhosen)
+
+## Browser edition
+Switch metric and imperial inputs, adjust density or choose a size from the schedule table. The table covers NPS 2, 3, 4 and 8 for 10S, 40S and 80S. Verify dimensions with your ordered specification. [Dimensions reference including NPS 4, 80S](https://www.epowermetals.com/wp-content/uploads/standard-of-pipe-fittings/ASME-B36-19M-Stainless-Steel-Pipe.pdf#page=3).
+
+Use Save revision to keep the last 50 calculations on this device. These local entries can be cleared by browser data deletion. For a durable copy choose Print / Save PDF or open the downloaded SpreadsheetML XML workbook in Excel. The CLI accepts metric inputs. Run browser_checks.py with Python Playwright and Chrome installed.
