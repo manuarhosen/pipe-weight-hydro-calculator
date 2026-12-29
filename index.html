@@ -25,7 +25,7 @@ const materials={'Stainless 304':7.93,'Stainless 316':8,'Duplex':7.8,'Carbon ste
 for(const m of Object.keys(materials)) $('mat').add(new Option(m,m));
 let imperial=false,rows=[],revs=[],key='mhk.pipe.2',rev='';
 try{revs=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
-const num=n=>Number(n.toPrecision(12)), fmt=n=>n.toFixed(3);
+const num=n=>Number(n.toPrecision(12)), conv=n=>{let s=Number(n.toPrecision(9));return Math.abs(s-n)<=Math.abs(n)*1e-11?s:num(n)},  fmt=n=>n.toFixed(3);
 function compute(){
  let [d,t,l,s,r,q]=fields.map(k=>+$(k).value);
  if(imperial){d*=25.4;t*=25.4;l*=.3048;s/=psi}
@@ -40,7 +40,7 @@ function compute(){
  $('out').innerHTML=[['Mass per length',fmt(w)+' kg/m',fmt(w*.3048/.45359237)+' lb/ft'],['Total mass',fmt(total)+' kg',fmt(total/.45359237)+' lb'],['Pressure',has?fmt(p)+' MPa':'—',has?fmt(p*10)+' bar · '+fmt(p*psi)+' psi':'Enter allowed stress']].map(([a,b,c])=>'<div class=stat>'+a+'<strong>'+b+'</strong>'+c+'</div>').join('');
 }
 function labels(){document.querySelectorAll('.u').forEach((el,i)=>el.textContent=(imperial?['in','in','ft','psi']:['mm','mm','m','MPa'])[i])}
-$('units').onchange=()=>{let to=$('units').selectedIndex===1;if(to!==imperial) [25.4,25.4,.3048,1/psi].forEach((factor,i)=>{let el=$(fields[i]);if(el.value)el.value=num(+el.value*(to?1/factor:factor))});imperial=to;labels();rev='';compute()};
+$('units').onchange=()=>{let to=$('units').selectedIndex===1;if(to!==imperial) [25.4,25.4,.3048,1/psi].forEach((factor,i)=>{let el=$(fields[i]);if(el.value)el.value=conv(+el.value*(to?1/factor:factor))});imperial=to;labels();rev='';compute()};
 $('mat').onchange=()=>{if(materials[$('mat').value])$('rho').value=materials[$('mat').value];rev='';compute()};
 fields.forEach(k=>$(k).oninput=()=>{if(k==='rho')$('mat').value='Custom';rev='';compute()});
 for(let [n,d,...ts] of [[2,60.3,2.77,3.91,5.54],[3,88.9,3.05,5.49,7.62],[4,114.3,3.05,6.02,8.56],[8,219.1,3.76,8.18,12.7]]){

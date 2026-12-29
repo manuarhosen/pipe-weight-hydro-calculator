@@ -28,6 +28,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as d:
     p.click('#historyList button')
     assert before==result()
     p.select_option('#units','Metric')
+    assert [p.input_value(k) for k in ('#od','#wt','#len','#stress')]==['60.3','3.91','6','100']
     p.click('summary')
     p.click('#sch button:text-is("6.02")')
     assert p.input_value('#od')=='114.3'
